@@ -10,6 +10,22 @@ mypallete = list(px.colors.qualitative.Antique) + list(px.colors.qualitative.T10
 st.set_page_config(layout ="wide", initial_sidebar_state="auto")
 
 
+
+if datetime.now().month == 1:
+  date_fim = date(date.today().year-1, 12,31)
+else:
+  date_fim = date.today()
+date_inicio = date(date_fim.year-7, 1,1)
+
+###Valores para o seletor de datas
+min_value_date = f"{date_inicio.year+1}-01-01"  #mais um porque vai comparar o ano da database com o ano anterior.    
+if datetime.now().month == 1:
+  max_value_date = f"{date_fim.year}-12-31"
+else:
+  max_value_date = 'today'
+
+
+
 @st.cache_data(ttl ="1d")
 def load_data():
   #data = pd.read_feather('teste_receitas.feather')  
@@ -19,7 +35,7 @@ def load_data():
                       'Estorno de arrecadação de receita', 'Estorno de reconhecimento de receita', 'Estorno de restituição de receita', 
                       'Previsão de Receita','Reconhecimento de receita', 'Restituição de receita', ]
 
-  for year in range(2018,(datetime.now().year+1)):
+  for year in range(date_inicio.year, date_fim.year+1):
     link = f'http://portaltransparencia.itajai.sc.gov.br/epublica-portal/rest/itajai/api/v1/receita?periodo_inicial=01/{year}&periodo_final=12/{year}&codigo_unidade={cod_UG}'
     r = requests.get(link)
     data_json = r.json()
@@ -117,12 +133,15 @@ with col0B:
 with st.container(border=True):
   col1A,col1B, col1D = st.columns([0.33,0.33, 0.33])
   with col1D:
-    data_base = st.date_input('Selecione a data de referência', value="today", min_value="2019-01-01", max_value = 'today',
+
+    
+
+    date_base = st.date_input('Selecione a data de referência', value=max_value_date, min_value=min_value_date, max_value = max_value_date,
                               on_change=None, format="DD/MM/YYYY", disabled=False, label_visibility="visible",)
 
     data_until = pd.DataFrame()
-    for year in range(2018, datetime.now().year+1):
-      temp_until = data[(data['Ano'] == str(year)) & (data['data_registro'] <=datetime(year, data_base.month, data_base.day))]
+    for year in range(date_inicio.year, date_fim.year+1):
+      temp_until = data[(data['Ano'] == str(year)) & (data['data_registro'] <=datetime(year, date_base.month, date_base.day))]
       data_until = pd.concat([data_until, temp_until])
 
     data_until_arrecadado = pd.pivot_table(data_until, index=['Ano', 'Classificação'], aggfunc='sum', values='Arrecadação Líquida')
@@ -138,7 +157,7 @@ with st.container(border=True):
     data_joined_somado = pd.pivot_table(data_joined, index='Ano', aggfunc='sum', values = ['Arrecadação Líquida Parcial','Previsão de Receita', 'Arrecadação Líquida Total'])
     data_joined_somado['% Arrecadado da Previsão'] = data_joined_somado['Arrecadação Líquida Parcial']/data_joined_somado['Previsão de Receita']
     data_joined_somado.reset_index(inplace = True)
-    year_today = data_base.year
+    year_today = date_base.year
     year_last = year_today - 1
     metric_A = (data_joined[data_joined['Ano'] == str(year_today)])['Previsão de Receita'].sum()/1000000
     metric_B = (data_joined[data_joined['Ano'] == str(year_today)])['Arrecadação Líquida Parcial'].sum()/1000000
@@ -151,19 +170,19 @@ with st.container(border=True):
     st.metric(label = f"Receita Prevista - {year_today}", value = f"R$ {metric_A:.1f} milhões", delta = f"{delta_A:.2%} em relação à {year_last}")
 
   with col1B:
-    st.metric(label = f'Total Arrecadado até {data_base.strftime("%d/%m/%y")}', value = f"R$ {metric_B:.1f} milhões", delta = f'{delta_B:.2%} em relação à {data_base.strftime("%d/%m")}/{year_last}' )
+    st.metric(label = f'Total Arrecadado até {date_base.strftime("%d/%m/%y")}', value = f"R$ {metric_B:.1f} milhões", delta = f'{delta_B:.2%} em relação à {date_base.strftime("%d/%m")}/{year_last}' )
 
 
 with st.container(border=True):
   col2A, col2B = st.columns([0.4,0.6])
   with col2A:
-    fig2A = px.pie(data_until[data_until['Ano']==str(data_base.year)], values='Arrecadação Líquida', names='registro.naturezaReceita.origem.denominacao', color_discrete_sequence=mypallete, template ="plotly_white", hole =0.5, title =f'Origem das receitas arrecadadas até {data_base.strftime("%d/%m/%y")}')
+    fig2A = px.pie(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', names='registro.naturezaReceita.origem.denominacao', color_discrete_sequence=mypallete, template ="plotly_white", hole =0.5, title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
     fig2A.update_traces(textposition='inside', textinfo='percent')
     fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide')
     fig2A.update_layout(title={'x': 0.5,'xanchor': 'center'} )    
     st.plotly_chart(fig2A, use_container_width =True,)
   with col2B:
-    fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {data_base.strftime("%d/%m")} de cada ano' ,
+    fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
                   template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
     fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')    
     fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
@@ -171,9 +190,9 @@ with st.container(border=True):
 
 
 
-arrecadacao_mensal_parcial_A = pd.pivot_table(data = data_until[data_until['Ano']==str(data_base.year)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
+arrecadacao_mensal_parcial_A = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
 arrecadacao_mensal_parcial_A["Total Atual"] = arrecadacao_mensal_parcial_A.sum(axis=1,numeric_only=True)
-arrecadacao_mensal_parcial_0 = pd.pivot_table(data = data_until[data_until['Ano']==str(data_base.year-1)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
+arrecadacao_mensal_parcial_0 = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year-1)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
 arrecadacao_mensal_parcial_0["Ano Anterior"] = arrecadacao_mensal_parcial_0.sum(axis=1,numeric_only=True)
 arrecadacao_mensal_parcial_A = arrecadacao_mensal_parcial_A.join(arrecadacao_mensal_parcial_0["Ano Anterior"], how='outer')
 arrecadacao_mensal_parcial_A['Variação R$'] = arrecadacao_mensal_parcial_A['Total Atual'] - arrecadacao_mensal_parcial_A['Ano Anterior']
@@ -188,24 +207,24 @@ arrecadacao_mensal_parcial_A.at['Total', 'Natureza da Receita - Origem'] = ''
 subset = list(arrecadacao_mensal_parcial_A.columns)[1:-1]
 arrecadacao_mensal_parcial_A_format = arrecadacao_mensal_parcial_A.style.format(subset = subset, formatter='{:.2f}M', decimal=',')
 arrecadacao_mensal_parcial_A_format.format(subset = 'Variação %', formatter ='{:.1%}')
-#arrecadacao_mensal_parcial_A_format.set_caption(f'Arrecadação Líquida até {data_base.strftime("%d/%m")} de cada ano')
+#arrecadacao_mensal_parcial_A_format.set_caption(f'Arrecadação Líquida até {date_base.strftime("%d/%m")} de cada ano')
 #arrecadacao_mensal_parcial_A_format
 
-with st.expander(label = f'Detalhar mensalmente as receitas do ano {data_base.year}', expanded=False, icon=None, ):
-  st.table(arrecadacao_mensal_parcial_A_format)
+with st.expander(label = f'Detalhar mensalmente as receitas do ano {date_base.year}', expanded=False, icon=None, ):
+  arrecadacao_mensal_parcial_A_format
 
 with st.container(border=True):
   colunas = st.pills(label = '', options = data_joined['Classificação'].unique(), selection_mode = 'multi', default = ['ISS', 'ICMS'])
   col3A, col3B = st.columns([0.5,0.5])
   with col3A:
-    fig3B = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='Arrecadação Líquida Parcial', title = f'Arrecadação Líquida por rúbrica até o dia {data_base.strftime("%d/%m")} de cada ano',
+    fig3B = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='Arrecadação Líquida Parcial', title = f'Arrecadação Líquida por rúbrica até o dia {date_base.strftime("%d/%m")} de cada ano',
               color='Classificação', barmode='group',text_auto='.3s', color_discrete_sequence=mypallete, template ="plotly_white")
     fig3B.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')    
     fig3B.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)    
     st.plotly_chart(fig3B, use_container_width=True,  config = {'staticPlot': True} )
   with col3B:
     
-    fig3A = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='% Arrecadado da Previsão', title = f'Arrecadação Líquida em função da Receita Prevista até o dia {data_base.strftime("%d/%m")} de cada ano',
+    fig3A = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='% Arrecadado da Previsão', title = f'Arrecadação Líquida em função da Receita Prevista até o dia {date_base.strftime("%d/%m")} de cada ano',
                    color='Classificação', barmode='group',text_auto='.2%', color_discrete_sequence=mypallete, template ="plotly_white")
     
     fig3A.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')    
@@ -214,7 +233,7 @@ with st.container(border=True):
 
 with st.container(border=True):
   #st.badge('Estrutura das Receitas', width  = 'stretch')
-  fig4 = px.treemap(data_frame=data_until[data_until['Ano']==str(data_base.year)], values='Arrecadação Líquida',
+  fig4 = px.treemap(data_frame=data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',
                     path=['Ano', 'Classificação','registro.naturezaReceita.subdetalhamento1.denominacao','registro.naturezaReceita.subdetalhamento2.denominacao',],
                     maxdepth=2, color='Classificação', color_discrete_map={'(?)':'white'},
                     color_discrete_sequence=mypallete)
