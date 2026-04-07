@@ -265,3 +265,18 @@ with st.container(border=True):
       fig4.update_traces(hovertemplate='%{label}<br>Valor=R$ %{value}<extra></extra>',textfont=dict(size=20), marker=dict(cornerradius=8), marker_line_color="black")
       fig4.update_layout(margin=dict(t=0, b=0))
       st.plotly_chart(fig4, use_container_width=True)
+      
+    with st.container(border=True): 
+      data_until_impostos = deepcopy(data_until[(data_until['registro.naturezaReceita.especie.denominacao']=="Impostos") & (data_until['Classificação']!="I. Renda")])
+      data_until_impostos['Classificação_2'] = data_until_impostos['Classificação']
+      mask = data_until_impostos['registro.naturezaReceita.subdetalhamento3.denominacao'].str.contains('Ativa')
+      data_until_impostos.loc[mask,'Classificação_2'] = 'Dívida Ativa'
+      data_until_impostos_pivot = pd.pivot_table(data_until_impostos,index = ['Ano', 'Classificação_2'], aggfunc='sum', values = 'Arrecadação Líquida')
+      data_until_impostos_pivot.reset_index(inplace=True)
+      if len(data_until_impostos_pivot)>0:
+        fig5 = px.bar(data_until_impostos_pivot, x="Ano", y='Arrecadação Líquida', color = 'Classificação_2', template = 'plotly_white', color_discrete_sequence=mypallete,  text_auto='.3s', title = f'Impostos arrecadados até o dia {date_base.strftime("%d/%m")} de cada ano' )
+        fig5.update_traces(marker=dict(cornerradius=8), marker_line_color="black")
+        fig5.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'}, legend_title_text='')
+        st.plotly_chart(fig5, use_container_width=True)
+      else:
+        st.subheader('Arrecadação de impostos não aplicável à(s) unidade(s) gestora(s). Por favor selecione a unidade "Município de Itajaí"')
