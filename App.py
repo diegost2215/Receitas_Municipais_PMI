@@ -50,8 +50,8 @@ def load_data():
 
   for year in range(date_inicio.year, date_fim.year+1):
     for cod_UG in list(todos_cod_UG.values()):
-      link = f'http://portaltransparencia.itajai.sc.gov.br/epublica-portal/rest/itajai/api/v1/receita?periodo_inicial=01/{year}&periodo_final=12/{year}&codigo_unidade={cod_UG}'
-      r = requests.get(link)
+      link = f'https://portaltransparencia.itajai.sc.gov.br/epublica-portal/rest/itajai/api/v1/receita?periodo_inicial=01/{year}&periodo_final=12/{year}&codigo_unidade={cod_UG}'
+      r = requests.get(link, verify = False)
       data_json = r.json()
       temp = pd.json_normalize(data_json['registros'], meta=[['registro', 'naturezaReceita', 'subdetalhamento3' ,'codigo'], ['registro', 'receita', 'tipoReceita'],['registro','unidadeGestora', 'codigo'],['registro','unidadeGestora', 'denominacao'],
                                 ['registro', 'naturezaReceita', 'categoriaEconomica', 'denominacao'], ['registro','naturezaReceita', 'origem', 'denominacao'], ['registro','naturezaReceita', 'especie', 'denominacao'],
