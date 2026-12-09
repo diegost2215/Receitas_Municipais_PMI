@@ -202,9 +202,13 @@ with st.container(border=True):
     
 with st.container(border=True):
   fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',  path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
-  fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide')
-  fig2A.update_layout(legend=dict(font=dict(size=11)))
-  fig2A.update_layout(title={'x': 0.5,'xanchor': 'center'} )
+  fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
+        y=0.98,          # Próximo de 1 (topo máximo)
+        x=0.5,           # Centralizado (use 0.01 para alinhar à esquerda)
+        xanchor='center',
+        yanchor='top'
+    )),  # Top, Left, Right, Bottom em 0    autosize=True,)
+  fig2A.update_layout(legend=dict(font=dict(size=11)))  
   st.plotly_chart(fig2A, use_container_width =True,)
 
 data_until[data_until['Ano']==str(date_base.year)]
