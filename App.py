@@ -200,7 +200,7 @@ with st.container(border=True):
                      template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
     fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
     fig2B.update_layout(xaxis_title=None, yaxis_title=None, )
-    fig2B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
+    fig2B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=10, r=10, b=0))
     fig2B.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
     st.plotly_chart(fig2B,use_container_width=True)
   with col2a:    
