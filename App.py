@@ -212,7 +212,7 @@ with st.container(border=True):
           xanchor='center',
           yanchor='top'
       )),  # Top, Left, Right, Bottom em 0    autosize=True,)
-    st.plotly_chart(fig2A, use_container_width =True,)
+    st.plotly_chart(fig2A, use_container_width =True)
 
 
 
