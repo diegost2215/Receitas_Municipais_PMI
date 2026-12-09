@@ -201,7 +201,7 @@ with st.container(border=True):
   st.plotly_chart(fig2B,use_container_width=True)
     
 with st.container(border=True):
-  fig2A = px.pie(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',  path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
+  fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',  path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
   fig2A.update_traces(textposition='inside', textinfo='percent')
   fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide')
   fig2A.update_layout(legend=dict(font=dict(size=11)))
