@@ -206,7 +206,7 @@ with st.container(border=True):
     st.plotly_chart(fig2B,use_container_width=True)
   with col2a:    
     fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
-                        path=['Ano','registro.naturezaReceita.origem.denominacao', 'Classificação'] , color_discrete_sequence=mypallete, 
+                        path=['Ano','registro.naturezaReceita.origem.denominacao', 'registro.naturezaReceita.alinea.denominacao'] , color_discrete_sequence=mypallete, 
                         template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
                         maxdepth = 2)
     fig2A.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
