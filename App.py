@@ -194,98 +194,94 @@ with st.container(border=True):
       st.metric(label = f'Total Arrecadado até {date_base.strftime("%d/%m/%y")}', value = f"R$ {metric_B:.1f} milhões", delta = f'{delta_B:.2%} em relação à {date_base.strftime("%d/%m")}/{year_last}' )
 
 with st.container(border=True):
-        fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
-                      template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
-        fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
-        fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
-        st.plotly_chart(fig2B,use_container_width=True)
+  fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
+                   template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
+  fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
+  fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
+  st.plotly_chart(fig2B,use_container_width=True)
     
 with st.container(border=True):
-        fig2A = px.pie(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', names='registro.naturezaReceita.origem.denominacao', color_discrete_sequence=mypallete, template ="plotly_white", hole =0.4, title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
-        fig2A.update_traces(textposition='inside', textinfo='percent')
-        fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide')
-        fig2A.update_layout(legend=dict(font=dict(size=11)))
-        fig2A.update_layout(title={'x': 0.5,'xanchor': 'center'} )
-        st.plotly_chart(fig2A, use_container_width =True,)
+  fig2A = px.pie(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', names='registro.naturezaReceita.origem.denominacao', color_discrete_sequence=mypallete, template ="plotly_white", hole =0.4, title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}')
+  fig2A.update_traces(textposition='inside', textinfo='percent')
+  fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide')
+  fig2A.update_layout(legend=dict(font=dict(size=11)))
+  fig2A.update_layout(title={'x': 0.5,'xanchor': 'center'} )
+  st.plotly_chart(fig2A, use_container_width =True,)
 
 data_joined_somado
 
     
 
+arrecadacao_mensal_parcial_A = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
+arrecadacao_mensal_parcial_A["Total Atual"] = arrecadacao_mensal_parcial_A.sum(axis=1,numeric_only=True)
+arrecadacao_mensal_parcial_0 = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year-1)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
+arrecadacao_mensal_parcial_0["Ano Anterior"] = arrecadacao_mensal_parcial_0.sum(axis=1,numeric_only=True)
+arrecadacao_mensal_parcial_A = arrecadacao_mensal_parcial_A.join(arrecadacao_mensal_parcial_0["Ano Anterior"], how='outer')
+arrecadacao_mensal_parcial_A['Variação R$'] = arrecadacao_mensal_parcial_A['Total Atual'] - arrecadacao_mensal_parcial_A['Ano Anterior']
+arrecadacao_mensal_parcial_A.sort_values(by='Total Atual', inplace= True,ascending=False)
+arrecadacao_mensal_parcial_A.reset_index('registro.naturezaReceita.origem.denominacao'	,inplace=True)
+arrecadacao_mensal_parcial_A.rename(columns={'registro.naturezaReceita.origem.denominacao':'Natureza da Receita - Origem', 'Classificação':'Receita'}, inplace=True)
+arrecadacao_mensal_parcial_A.loc['Total'] = arrecadacao_mensal_parcial_A.sum(numeric_only=True)
+arrecadacao_mensal_parcial_A['Variação %'] = (arrecadacao_mensal_parcial_A['Total Atual'] - arrecadacao_mensal_parcial_A['Ano Anterior'])/arrecadacao_mensal_parcial_A['Ano Anterior']
+arrecadacao_mensal_parcial_A.fillna(0, inplace = True)
+arrecadacao_mensal_parcial_A.rename_axis('Receita', inplace=True)
+arrecadacao_mensal_parcial_A.at['Total', 'Natureza da Receita - Origem'] = ''
+subset = list(arrecadacao_mensal_parcial_A.columns)[1:-1]
+arrecadacao_mensal_parcial_A_format = arrecadacao_mensal_parcial_A.style.format(subset = subset, formatter='{:.2f}M', decimal=',')
+arrecadacao_mensal_parcial_A_format.format(subset = 'Variação %', formatter ='{:.1%}')
+#arrecadacao_mensal_parcial_A_format.set_caption(f'Arrecadação Líquida até {date_base.strftime("%d/%m")} de cada ano')
+#arrecadacao_mensal_parcial_A_format
+
+with st.expander(label = f'Detalhar mensalmente as receitas do ano {date_base.year}', expanded=False, icon=None, ):
+  arrecadacao_mensal_parcial_A_format
+
+with st.container(border=True):
+  if 'Município de Itajaí' in unidades_selecionadas:
+    default_colunas = ['ISS', 'ICMS']
+  else:
+    default_colunas = data_joined['Classificação'].unique()[0]
+
+  colunas = st.pills(label = '', options = data_joined['Classificação'].unique(), selection_mode = 'multi', default = default_colunas)
 
 
+  col3A, col3B = st.columns([0.5,0.5])
+  with col3A:
+    fig3B = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='Arrecadação Líquida Parcial', title = f'Arrecadação Líquida por rúbrica até o dia {date_base.strftime("%d/%m")} de cada ano',
+              color='Classificação', barmode='group',text_auto='.3s', color_discrete_sequence=mypallete, template ="plotly_white")
+    fig3B.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')
+    fig3B.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
+    st.plotly_chart(fig3B, use_container_width=True,  config = {'staticPlot': True} )
+  with col3B:
 
+    fig3A = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='% Arrecadado da Previsão', title = f'Arrecadação Líquida em função da Receita Prevista até o dia {date_base.strftime("%d/%m")} de cada ano',
+                  color='Classificação', barmode='group',text_auto='.2%', color_discrete_sequence=mypallete, template ="plotly_white")
 
-    arrecadacao_mensal_parcial_A = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
-    arrecadacao_mensal_parcial_A["Total Atual"] = arrecadacao_mensal_parcial_A.sum(axis=1,numeric_only=True)
-    arrecadacao_mensal_parcial_0 = pd.pivot_table(data = data_until[data_until['Ano']==str(date_base.year-1)], index= ['Classificação', 'registro.naturezaReceita.origem.denominacao'], columns='Competência', values = 'Arrecadação Líquida', fill_value=0, aggfunc='sum')/1000000
-    arrecadacao_mensal_parcial_0["Ano Anterior"] = arrecadacao_mensal_parcial_0.sum(axis=1,numeric_only=True)
-    arrecadacao_mensal_parcial_A = arrecadacao_mensal_parcial_A.join(arrecadacao_mensal_parcial_0["Ano Anterior"], how='outer')
-    arrecadacao_mensal_parcial_A['Variação R$'] = arrecadacao_mensal_parcial_A['Total Atual'] - arrecadacao_mensal_parcial_A['Ano Anterior']
-    arrecadacao_mensal_parcial_A.sort_values(by='Total Atual', inplace= True,ascending=False)
-    arrecadacao_mensal_parcial_A.reset_index('registro.naturezaReceita.origem.denominacao'	,inplace=True)
-    arrecadacao_mensal_parcial_A.rename(columns={'registro.naturezaReceita.origem.denominacao':'Natureza da Receita - Origem', 'Classificação':'Receita'}, inplace=True)
-    arrecadacao_mensal_parcial_A.loc['Total'] = arrecadacao_mensal_parcial_A.sum(numeric_only=True)
-    arrecadacao_mensal_parcial_A['Variação %'] = (arrecadacao_mensal_parcial_A['Total Atual'] - arrecadacao_mensal_parcial_A['Ano Anterior'])/arrecadacao_mensal_parcial_A['Ano Anterior']
-    arrecadacao_mensal_parcial_A.fillna(0, inplace = True)
-    arrecadacao_mensal_parcial_A.rename_axis('Receita', inplace=True)
-    arrecadacao_mensal_parcial_A.at['Total', 'Natureza da Receita - Origem'] = ''
-    subset = list(arrecadacao_mensal_parcial_A.columns)[1:-1]
-    arrecadacao_mensal_parcial_A_format = arrecadacao_mensal_parcial_A.style.format(subset = subset, formatter='{:.2f}M', decimal=',')
-    arrecadacao_mensal_parcial_A_format.format(subset = 'Variação %', formatter ='{:.1%}')
-    #arrecadacao_mensal_parcial_A_format.set_caption(f'Arrecadação Líquida até {date_base.strftime("%d/%m")} de cada ano')
-    #arrecadacao_mensal_parcial_A_format
+    fig3A.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')
+    fig3A.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
+    st.plotly_chart(fig3A, use_container_width=True,  config = {'staticPlot': True} )
 
-    with st.expander(label = f'Detalhar mensalmente as receitas do ano {date_base.year}', expanded=False, icon=None, ):
-      arrecadacao_mensal_parcial_A_format
+with st.container(border=True):
+  #st.badge('Estrutura das Receitas', width  = 'stretch')
+  fig4 = px.treemap(data_frame=data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',
+                    path=['Ano', 'Classificação','registro.naturezaReceita.subdetalhamento1.denominacao','registro.naturezaReceita.subdetalhamento2.denominacao',],
+                    maxdepth=2, color='Classificação', color_discrete_map={'(?)':'white'},
+                    color_discrete_sequence=mypallete)
+  fig4.update_traces(textinfo='label+percent root+value')
+  fig4.update_traces(hovertemplate='%{label}<br>Valor=R$ %{value}<extra></extra>',textfont=dict(size=20), marker=dict(cornerradius=8), marker_line_color="black")
+  fig4.update_layout(margin=dict(t=0, b=0))
+  st.plotly_chart(fig4, use_container_width=True)
 
-    with st.container(border=True):
-      if 'Município de Itajaí' in unidades_selecionadas:
-        default_colunas = ['ISS', 'ICMS']
-      else:
-        default_colunas = data_joined['Classificação'].unique()[0]
-
-      colunas = st.pills(label = '', options = data_joined['Classificação'].unique(), selection_mode = 'multi', default = default_colunas)
-
-
-      col3A, col3B = st.columns([0.5,0.5])
-      with col3A:
-        fig3B = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='Arrecadação Líquida Parcial', title = f'Arrecadação Líquida por rúbrica até o dia {date_base.strftime("%d/%m")} de cada ano',
-                  color='Classificação', barmode='group',text_auto='.3s', color_discrete_sequence=mypallete, template ="plotly_white")
-        fig3B.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')
-        fig3B.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
-        st.plotly_chart(fig3B, use_container_width=True,  config = {'staticPlot': True} )
-      with col3B:
-
-        fig3A = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='% Arrecadado da Previsão', title = f'Arrecadação Líquida em função da Receita Prevista até o dia {date_base.strftime("%d/%m")} de cada ano',
-                      color='Classificação', barmode='group',text_auto='.2%', color_discrete_sequence=mypallete, template ="plotly_white")
-
-        fig3A.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')
-        fig3A.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
-        st.plotly_chart(fig3A, use_container_width=True,  config = {'staticPlot': True} )
-
-    with st.container(border=True):
-      #st.badge('Estrutura das Receitas', width  = 'stretch')
-      fig4 = px.treemap(data_frame=data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida',
-                        path=['Ano', 'Classificação','registro.naturezaReceita.subdetalhamento1.denominacao','registro.naturezaReceita.subdetalhamento2.denominacao',],
-                        maxdepth=2, color='Classificação', color_discrete_map={'(?)':'white'},
-                        color_discrete_sequence=mypallete)
-      fig4.update_traces(textinfo='label+percent root+value')
-      fig4.update_traces(hovertemplate='%{label}<br>Valor=R$ %{value}<extra></extra>',textfont=dict(size=20), marker=dict(cornerradius=8), marker_line_color="black")
-      fig4.update_layout(margin=dict(t=0, b=0))
-      st.plotly_chart(fig4, use_container_width=True)
-
-    with st.container(border=True):
-      data_until_impostos = deepcopy(data_until[(data_until['registro.naturezaReceita.especie.denominacao']=="Impostos") & (data_until['Classificação']!="I. Renda")])
-      data_until_impostos['Classificação_2'] = data_until_impostos['Classificação']
-      mask = data_until_impostos['registro.naturezaReceita.subdetalhamento3.denominacao'].str.contains('Ativa')
-      data_until_impostos.loc[mask,'Classificação_2'] = 'Dívida Ativa'
-      data_until_impostos_pivot = pd.pivot_table(data_until_impostos,index = ['Ano', 'Classificação_2'], aggfunc='sum', values = 'Arrecadação Líquida')
-      data_until_impostos_pivot.reset_index(inplace=True)
-      if len(data_until_impostos_pivot)>0:
-        fig5 = px.bar(data_until_impostos_pivot, x="Ano", y='Arrecadação Líquida', color = 'Classificação_2', template = 'plotly_white', color_discrete_sequence=mypallete,  text_auto='.3s', title = f'Impostos arrecadados até o dia {date_base.strftime("%d/%m")} de cada ano' )
-        fig5.update_traces(marker=dict(cornerradius=8), marker_line_color="black")
-        fig5.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'}, legend_title_text='')
-        st.plotly_chart(fig5, use_container_width=True)
-      else:
-        st.subheader('Arrecadação de impostos não aplicável à(s) unidade(s) gestora(s). Por favor selecione a unidade "Município de Itajaí"')
+with st.container(border=True):
+  data_until_impostos = deepcopy(data_until[(data_until['registro.naturezaReceita.especie.denominacao']=="Impostos") & (data_until['Classificação']!="I. Renda")])
+  data_until_impostos['Classificação_2'] = data_until_impostos['Classificação']
+  mask = data_until_impostos['registro.naturezaReceita.subdetalhamento3.denominacao'].str.contains('Ativa')
+  data_until_impostos.loc[mask,'Classificação_2'] = 'Dívida Ativa'
+  data_until_impostos_pivot = pd.pivot_table(data_until_impostos,index = ['Ano', 'Classificação_2'], aggfunc='sum', values = 'Arrecadação Líquida')
+  data_until_impostos_pivot.reset_index(inplace=True)
+  if len(data_until_impostos_pivot)>0:
+    fig5 = px.bar(data_until_impostos_pivot, x="Ano", y='Arrecadação Líquida', color = 'Classificação_2', template = 'plotly_white', color_discrete_sequence=mypallete,  text_auto='.3s', title = f'Impostos arrecadados até o dia {date_base.strftime("%d/%m")} de cada ano' )
+    fig5.update_traces(marker=dict(cornerradius=8), marker_line_color="black")
+    fig5.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'}, legend_title_text='')
+    st.plotly_chart(fig5, use_container_width=True)
+  else:
+    st.subheader('Arrecadação de impostos não aplicável à(s) unidade(s) gestora(s). Por favor selecione a unidade "Município de Itajaí"')
