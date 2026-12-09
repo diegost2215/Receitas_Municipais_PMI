@@ -256,7 +256,7 @@ with st.container(border=True):
     fig3B.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
     fig3B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
     fig3B.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
-    st.plotly_chart(fig3B, use_container_width=True,  config = {'staticPlot': True} )
+    st.plotly_chart(fig3B, use_container_width=True )
   with col3B:
 
     fig3A = px.bar(data_joined[data_joined['Classificação'].isin(colunas)], x="Ano", y='% Arrecadado da Previsão', title = f'Arrecadação Líquida em função da Receita Prevista até o dia {date_base.strftime("%d/%m")} de cada ano',
@@ -265,7 +265,7 @@ with st.container(border=True):
     fig3A.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
     fig3A.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
     fig3A.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
-    st.plotly_chart(fig3A, use_container_width=True,  config = {'staticPlot': True} )
+    st.plotly_chart(fig3A, use_container_width=True, key = 'fig3A')
 
 with st.container(border=True):
   #st.badge('Estrutura das Receitas', width  = 'stretch')
