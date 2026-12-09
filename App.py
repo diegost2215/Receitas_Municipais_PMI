@@ -202,17 +202,17 @@ with st.container(border=True):
     fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
     st.plotly_chart(fig2B,use_container_width=True)
   with col2a:    
-    fig_2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
+    fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
                         path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, 
                         template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
                         maxdepth = 1)
-    fig_2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
+    fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
           y=0.98,          # Próximo de 1 (topo máximo)
           x=0.5,           # Centralizado (use 0.01 para alinhar à esquerda)
           xanchor='center',
           yanchor='top'
       )),  # Top, Left, Right, Bottom em 0    autosize=True,)
-    st.plotly_chart(fig_2A, use_container_width =True)
+    st.plotly_chart(fig2A, use_container_width =True, key="chart_fig_2A")
 
 
 
