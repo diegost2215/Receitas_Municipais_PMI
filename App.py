@@ -202,7 +202,7 @@ with st.container(border=True):
     fig2B.update_layout(xaxis_title=None, yaxis_title=None, )
     fig2B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=10, r=10, b=0))
     fig2B.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
-    fig2B.update_traces(textinfo='label+percent parent')
+    fig2B.update_traces(textinfo='label+percent')
     st.plotly_chart(fig2B,use_container_width=True)
   with col2a:    
     fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
