@@ -199,7 +199,9 @@ with st.container(border=True):
     fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
                      template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
     fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
-    fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
+    fig2B.update_layout(xaxis_title=None, yaxis_title=None, )
+    fig2B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
+    fig2B.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
     st.plotly_chart(fig2B,use_container_width=True)
   with col2a:    
     fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
