@@ -207,6 +207,7 @@ with st.container(border=True):
                         template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
                         maxdepth = 1)
     fig2A.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
+    fig2A.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
     st.plotly_chart(fig2A, use_container_width =True, key="chart_fig_2A")
 
 
