@@ -257,6 +257,8 @@ with st.container(border=True):
               color='Classificação', barmode='group',text_auto='.3s', color_discrete_sequence=mypallete, template ="plotly_white")
     fig3B.update_layout(uniformtext_minsize=10, uniformtext_mode='hide')
     fig3B.update_layout(legend=dict(x = 0.5, y=-0.25,xanchor="center",yanchor="bottom", orientation='h'), xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'},)
+    fig3B.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
+    fig3B.update_layout(title=dict(y=0.98,x=0.5, xanchor='center',yanchor='top'))
     st.plotly_chart(fig3B, use_container_width=True,  config = {'staticPlot': True} )
   with col3B:
 
