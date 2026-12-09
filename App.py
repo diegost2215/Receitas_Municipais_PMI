@@ -194,7 +194,7 @@ with st.container(border=True):
       st.metric(label = f'Total Arrecadado até {date_base.strftime("%d/%m/%y")}', value = f"R$ {metric_B:.1f} milhões", delta = f'{delta_B:.2%} em relação à {date_base.strftime("%d/%m")}/{year_last}' )
 
 with st.container(border=True):
-  col2b, col2a = st.columns()
+  col2b, col2a = st.columns([0.5,0.5])
   with col2b:
     fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
                      template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
