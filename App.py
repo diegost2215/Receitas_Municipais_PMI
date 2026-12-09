@@ -194,25 +194,25 @@ with st.container(border=True):
       st.metric(label = f'Total Arrecadado até {date_base.strftime("%d/%m/%y")}', value = f"R$ {metric_B:.1f} milhões", delta = f'{delta_B:.2%} em relação à {date_base.strftime("%d/%m")}/{year_last}' )
 
 with st.container(border=True):
-  fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
-                   template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
-  fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
-  fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
-  st.plotly_chart(fig2B,use_container_width=True)
-    
-with st.container(border=True):
-  fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
-                      path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, 
-                      template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
-                      maxdepth = 1                     )
-  fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
-        y=0.98,          # Próximo de 1 (topo máximo)
-        x=0.5,           # Centralizado (use 0.01 para alinhar à esquerda)
-        xanchor='center',
-        yanchor='top'
-    )),  # Top, Left, Right, Bottom em 0    autosize=True,)
-  fig2A.update_layout(legend=dict(font=dict(size=10)))  
-  st.plotly_chart(fig2A, use_container_width =True,)
+  col2b, col2a = st.columns()
+  with col2b:
+    fig2B = px.bar(data_joined_somado, y="Ano", x='Arrecadação Líquida Parcial',title = f'Arrecadação Líquida até o dia {date_base.strftime("%d/%m")} de cada ano' ,
+                     template = 'plotly_white', color = 'Ano',color_discrete_sequence=mypallete, orientation = 'h',  text_auto='.2s')
+    fig2B.update_traces(width=1, texttemplate='R$ %{x:.3s}')
+    fig2B.update_layout(xaxis_title=None, yaxis_title=None, title={'x': 0.5,'xanchor': 'center'} )
+    st.plotly_chart(fig2B,use_container_width=True)
+  with col2a:    
+    fig2A = px.sunburst(data_until[data_until['Ano']==str(date_base.year)], values='Arrecadação Líquida', 
+                        path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, 
+                        template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
+                        maxdepth = 1                     )
+    fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
+          y=0.98,          # Próximo de 1 (topo máximo)
+          x=0.5,           # Centralizado (use 0.01 para alinhar à esquerda)
+          xanchor='center',
+          yanchor='top'
+      )),  # Top, Left, Right, Bottom em 0    autosize=True,)
+    st.plotly_chart(fig2A, use_container_width =True,)
 
 
 
