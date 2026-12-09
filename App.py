@@ -208,7 +208,7 @@ with st.container(border=True):
   fig2A.update_layout(title={'x': 0.5,'xanchor': 'center'} )
   st.plotly_chart(fig2A, use_container_width =True,)
 
-data_joined_somado
+data_until[data_until['Ano']==str(date_base.year)]
 
     
 
