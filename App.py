@@ -206,12 +206,7 @@ with st.container(border=True):
                         path=['registro.naturezaReceita.origem.denominacao','Classificação'] , color_discrete_sequence=mypallete, 
                         template ="plotly_white", title =f'Origem das receitas arrecadadas até {date_base.strftime("%d/%m/%y")}',
                         maxdepth = 1)
-    fig2A.update_layout(uniformtext_minsize=12, uniformtext_mode='hide', margin=dict(t=35, l=0, r=0, b=0), title=dict(
-          y=0.98,          # Próximo de 1 (topo máximo)
-          x=0.5,           # Centralizado (use 0.01 para alinhar à esquerda)
-          xanchor='center',
-          yanchor='top'
-      )),  # Top, Left, Right, Bottom em 0    autosize=True,)
+    fig2A.update_layout(uniformtext_minsize=12, margin=dict(t=35, l=0, r=0, b=0))
     st.plotly_chart(fig2A, use_container_width =True, key="chart_fig_2A")
 
 
